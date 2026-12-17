@@ -4,6 +4,8 @@
 
 A PS5 system monitor on GTA VI's phone, as a [FruitBasket](https://github.com/hadobedo/FruitBasket) app. It only reads: it changes no setting and stops no payload.
 
+![FruitStats on the phone in GTA VI: temperatures, fan, load, game memory and power](screenshot.jpg)
+
 - **Now:** CPU and chip temperature, fan, CPU load, game memory, graphics and CPU power.
 - **History:** temperatures and fan over the last 10 minutes or hour. It starts over when the app restarts.
 - **Running:** every payload, its memory and how long it has run. FruitBasket apps show their names.
