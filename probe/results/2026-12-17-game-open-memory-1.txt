@@ -1,0 +1,9 @@
+FruitStats game memory probe, pid 405
+process 391: 373370 pages, 5833 MB
+page table stats, game: rc 0, 16384 and 12238
+map 1 ... 150048 bytes, 1042 records (first 144 bytes), 0 left over, 4.6 ms
+waiting 10 s
+process 391: 373370 pages, 5833 MB
+page table stats, game: rc 0, 16384 and 12238
+map 2 ... 150048 bytes, 1042 records (first 144 bytes), 0 left over, 3.3 ms
+done

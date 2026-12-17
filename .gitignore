@@ -1,0 +1,5 @@
+build/
+__pycache__/
+*.elf
+# every payload that ran on the console it was made on: nobody else's business
+probe/results/*-game-closed.txt
