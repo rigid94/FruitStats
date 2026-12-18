@@ -13,7 +13,7 @@ Tabs: Now, History, Running, System. The pages share the texts and ints: app.c w
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.environ.get('FRUITBASKET') or os.path.join(HERE, '..', 'fruitbasket-0.3.0'), 'sdk', 'layout'))
+sys.path.insert(0, os.path.join(os.environ.get('FRUITBASKET') or os.path.join(HERE, '..', 'fruitbasket-0.3.3'), 'sdk', 'layout'))
 from phonekit import App, look
 from phonekit.look import pt
 from phonekit.ui import *
@@ -41,7 +41,7 @@ def icon(kind):
     return im
 look.icon = icon
 
-app = App(name='FruitStats', slug='fruitstats', glyph='APP_ICON_AI_ASSISTANT_SMALL', icon=os.path.join(HERE, 'icon.png'), version='0.3', author='rigid94',
+app = App(name='FruitStats', slug='fruitstats', glyph='APP_ICON_AI_ASSISTANT_SMALL', icon=os.path.join(HERE, 'icon.png'), version='0.3.1', author='rigid94',
           description="The PS5's temperatures, fan, memory and running payloads",
           about=dict(by='by rigid94',
                      sections=[('What it does', ['It only reads. It changes no', 'setting and stops no payload.']),

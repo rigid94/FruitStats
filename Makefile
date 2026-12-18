@@ -7,9 +7,9 @@
 APP := fruitstats
 APP_SRCS := sensors.c sensors_ps5.c procs.c gamemem.c chart.c bc7.c
 APP_LIBS := -lkernel_sys
-FRUITBASKET ?= ../fruitbasket-0.3.0
+FRUITBASKET ?= ../fruitbasket-0.3.3
 ifeq ($(wildcard $(FRUITBASKET)/sdk/app.mk),)
-$(error FruitBasket not found at $(FRUITBASKET): git clone --branch v0.3.0 https://github.com/hadobedo/FruitBasket, or set FRUITBASKET=)
+$(error FruitBasket not found at $(FRUITBASKET): git clone --branch v0.3.3 https://github.com/hadobedo/FruitBasket, or set FRUITBASKET=)
 endif
 export FRUITBASKET
 APP_TEST := test-pc
