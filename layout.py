@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.environ.get('FRUITBASKET') or os.path.join(HE
 from phonekit import App, look
 from phonekit.look import pt
 from phonekit.ui import *
+from phonekit.game import drop, named, set_bool
 from PIL import Image, ImageDraw
 
 TITLES = {0: 'FruitStats', 1: 'History', 2: 'Running', 3: 'System'}
@@ -41,7 +42,7 @@ def icon(kind):
     return im
 look.icon = icon
 
-app = App(name='FruitStats', slug='fruitstats', glyph='APP_ICON_AI_ASSISTANT_SMALL', icon=os.path.join(HERE, 'icon.png'), version='0.3.1', author='rigid94',
+app = App(name='FruitStats', slug='fruitstats', glyph='APP_ICON_AI_ASSISTANT_SMALL', icon=os.path.join(HERE, 'icon.png'), version='0.3.2', author='rigid94',
           description="The PS5's temperatures, fan, memory and running payloads",
           about=dict(by='by rigid94',
                      sections=[('What it does', ['It only reads. It changes no', 'setting and stops no payload.']),
@@ -132,11 +133,17 @@ def history():
     rows = look.group('HRange', [pick('Short', 'Last 10 Minutes', 0), pick('Long', 'Last Hour', 1, sep=False)])
     return stack('STACK_History', [tiles, chart, foot, rows, small('TXT_HNote', 'History starts over when FruitStats restarts.', (X, pt(8), 0, 0))], LP(), padding=0)
 
+def first_row_stays(rows, name):
+    """A list whose first row always shows (app.c never sends none). On entering a page the selector goes to its first
+    button that cannot be hidden; list_view's rows all can, so on a page that is only a list it went nowhere."""
+    r = named([rows], name + '_R0'); drop(r, 'BindingSet'); set_bool(r, 'Visible', True)
+    return rows
+
 
 @app.page(2)
 def running():
-    rows = list_view('LIST_Running', rows=32, chevron=False, focus_events=False, bg=look.CELL, focus_bg=look.HILITE, sub_color=look.GRAY, row_h=104, empty='Reading the list...')
-    return stack('STACK_Running', [panel('PAN_RGap', [], LP(h=pt(10))), rows], LP(), padding=0)
+    rows = list_view('LIST_Running', rows=32, chevron=False, focus_events=False, bg=look.CELL, focus_bg=look.HILITE, sub_color=look.GRAY, row_h=104)
+    return stack('STACK_Running', [panel('PAN_RGap', [], LP(h=pt(10))), first_row_stays(rows, 'LIST_Running')], LP(), padding=0)
 
 
 @app.page(3)

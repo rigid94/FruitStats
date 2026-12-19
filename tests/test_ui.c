@@ -42,13 +42,16 @@ static void history_page(void) {
 static void running_page(void) {
     size_t n = 0; n += rec(recs + n, 1096, 900, "payload.elf", F.wall - 4000, 640); n += rec(recs + n, 1096, 40, "eboot.bin", F.wall - 60, 524288);
     n += rec(recs + n, 1096, 21, "payload.elf", F.wall - 5, 256); n += rec(recs + n, 1096, 20, "ftpsrv.elf", F.wall - 90000, 256); F.recs = recs; F.rlen = n;
-    page(2); run(1); CHECK(S->row_count == 4, "%d rows", S->row_count);
+    phone_list_focus(0, 9); page(2); run(1); CHECK(S->row_count == 4, "%d rows", S->row_count);
+    CHECK(S->row_focus == 0, "the selector on the first row: %d", S->row_focus);
     CHECK(!strcmp(S->rows[0].title, "FruitStats") && !strcmp(S->rows[0].subtitle, "This app, 10 MB, for 1 h 6 min"), "'%s' '%s'", S->rows[0].title, S->rows[0].subtitle);
     CHECK(!strcmp(S->rows[1].title, "Game") && !strcmp(S->rows[1].subtitle, "Game, 10.0 GB, for 1 min"), "'%s'", S->rows[1].subtitle);
     CHECK(!strcmp(S->rows[2].title, "ftpsrv.elf") && !strcmp(S->rows[2].subtitle, "Payload, 4 MB, for 1 d 1 h"), "'%s'", S->rows[2].subtitle);
     CHECK(!strcmp(S->rows[3].title, "Unnamed payload, pid 21"), "'%s'", S->rows[3].title);
     n = 0; for (int i = 0; i < 40; i++) n += rec(recs + n, 1096, 100 + i, "many.elf", F.wall - 5, 1);
+    phone_list_focus(0, 5);   /* (the user moved down) */
     F.rlen = n; run(4); CHECK(S->row_count == 32 && !strcmp(S->rows[31].title, "And 9 more"), "%d, '%s'", S->row_count, S->rows[31].title);
+    CHECK(S->row_focus == 5, "a later update leaves the selector: %d", S->row_focus);
     n = 0; for (int i = 0; i < 32; i++) n += rec(recs + n, 1096, 100 + i, "many.elf", F.wall - 5, 1);
     F.rlen = n; run(4); CHECK(S->row_count == 32 && !strcmp(S->rows[31].title, "many.elf"), "32 just fit: '%s'", S->rows[31].title);
 }

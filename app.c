@@ -91,8 +91,12 @@ static void show_history(double now, int fresh) {
     g_chart_at = now; chart_draw(h, n, px);
     for (int i = 0; i < 2; i++) { chart_pack(px, i, bc); phone_picture(i ? PIC_CHART1 : PIC_CHART0, bc, sizeof bc); }
 }
+// The Running page's rows. Never none: the first row always shows (layout.py: first_row_stays), it is what the selector
+// lands on when the page opens.
+static int g_list_arm;                                   // the page just opened: the selector to row 0 (again when the list lands)
+static void list_waiting(void) { phone_list_row(0, 0, 0, "Reading the list...", " "); phone_list_count(0, 1); }
 static void show_running(void) {
-    if (V.list_at <= 0) { phone_list_count(0, 0); return; }
+    if (V.list_at <= 0) { list_waiting(); if (g_list_arm) phone_list_focus(0, 0); return; }
     int n = V.list.n < PHONE_ROWS_MAX ? V.list.n : PHONE_ROWS_MAX, more = V.list.total > n ? V.list.total - n + 1 : 0;   // (+ 1: the last row says it)
     for (int i = 0; i < n; i++) {
         const struct fs_row *r = &V.list.row[i]; char t[96], s[128], m[24], u[32];
@@ -104,7 +108,9 @@ static void show_running(void) {
         snprintf(s, sizeof s, "%s, %s, for %s", r->self ? "This app" : r->kind == FS_APP ? "FruitBasket app" : r->kind == FS_GAME ? "Game" : "Payload", m, span(u, sizeof u, r->run_s));
         phone_list_row(0, i, 0, t, s);
     }
+    if (!n) { phone_list_row(0, 0, 0, "Nothing running", " "); n = 1; }
     phone_list_count(0, n);
+    if (g_list_arm) { phone_list_focus(0, 0); g_list_arm = 0; }   // (once: later updates leave the selector where it is)
 }
 static void show_system(void) {
     char b[48];
@@ -156,7 +162,7 @@ void app_init(void) {
     struct fs_ops o; ops_make(&o); fs_init(&o); g_fw = firmware();
     g_f = phone_pref_int("fahrenheit", 0) != 0; g_alert = phone_pref_int("alert", 0) != 0; g_hour = phone_pref_int("hour", 1) != 0;
     g_limit = phone_pref_int("limit", 85); if (g_limit < LIMIT_LOW || g_limit > LIMIT_HIGH) g_limit = 85;
-    fs_alert_set(g_alert, g_limit); phone_int(1, 100); phone_list_count(0, 0);
+    fs_alert_set(g_alert, g_limit); phone_int(1, 100); list_waiting();
     phone_log("firmware %08x; missing:%s%s%s%s%s%s", g_fw, o.cpu_temp ? "" : " cpu", o.soc_temp ? "" : " chip", o.fan ? "" : " fan", o.power ? "" : " power", o.pool && o.block ? "" : " memory",
               o.threads && o.thread_name ? "" : " load");
     if (worker_start()) phone_log("no worker thread: nothing will be read");
@@ -177,8 +183,8 @@ void app_tick(double now) {
 static void option(const char *key, int v) { phone_pref_set_int(key, v); fs_alert_set(g_alert, g_limit); show(phone_now(), 1); }
 void app_event(int ev) {
     double now = phone_now();
-    if (ev >= PHONE_EV_PAGE(0) && ev < PHONE_EV_PAGE(16)) { g_page = ev - PHONE_EV_PAGE(0); watch(); show(now, 1); return; }
-    if (ev == PHONE_EV_SHOWN) { watch(); show(now, 1); return; }
+    if (ev >= PHONE_EV_PAGE(0) && ev < PHONE_EV_PAGE(16)) { g_page = ev - PHONE_EV_PAGE(0); g_list_arm = g_page == PG_RUNNING; watch(); show(now, 1); return; }
+    if (ev == PHONE_EV_SHOWN) { if (g_page == PG_RUNNING) g_list_arm = 1; watch(); show(now, 1); return; }
     if (ev == PHONE_EV_HIDDEN) { watch(); return; }
     if (ev == PHONE_EV_GAME) { g_logged_game = 0; return; }
     int left = PHONE_EV_IS_LEFT(ev); if (left) ev &= ~PHONE_EV_LEFT;
