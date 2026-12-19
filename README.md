@@ -28,7 +28,7 @@ Off the phone it reads the temperatures and the fan every 10 seconds, for the hi
 
 ## Build
 
-In WSL or Linux with the PS5 payload SDK and FruitBasket 0.3.3 beside this folder: `sh wsl-build.sh test release check`. The installer is `build/install-fruitstats.elf`. `tools/preview.sh` draws the pages on the PC.
+In WSL or Linux with the PS5 payload SDK and FruitBasket 0.3.4 beside this folder: `sh wsl-build.sh test release check`. The installer is `build/install-fruitstats.elf`. `tools/preview.sh` draws the pages on the PC.
 
 `probe/` has two one-shot payloads that show what the PS5 answers; `probe/results/` has what they found about game memory.
 
